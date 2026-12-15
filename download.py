@@ -43,6 +43,7 @@ def download_data():
         for link in links:
             file_url = URLS[year] + link
             file_response = requests.get(file_url)
+            file_response.encoding = "utf-8"
 
             # Replace the appropriate character with tabs
             file_content = file_response.text.strip().replace(DELIMITER[year], "\t")
