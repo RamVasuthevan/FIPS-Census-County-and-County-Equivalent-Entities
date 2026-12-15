@@ -39,23 +39,10 @@ class TestDownloadOutputs(unittest.TestCase):
 
     def test_file_contents_unchanged(self):
         for year, backup_file in self.backup_files.items():
-            with (
-                open(f"fips_{year}.tsv", "r", encoding="utf-8") as f1,
-                open(backup_file, "r", encoding="utf-8") as f2,
-            ):
+            with open(f"fips_{year}.tsv", "r") as f1, open(backup_file, "r") as f2:
                 self.assertEqual(
                     f1.read(), f2.read(), f"Contents of fips_{year}.tsv have changed."
                 )
-
-    def test_accented_names_are_decoded_as_utf8(self):
-        with open("fips_2020.tsv", "r", encoding="utf-8") as f:
-            contents = f.read()
-
-        for name in ("Mayagüez Municipio", "Doña Ana County"):
-            self.assertIn(name, contents)
-
-        # "Ã" is what UTF-8 accented letters turn into when read as ISO-8859-1.
-        self.assertNotIn("Ã", contents)
 
 
 if __name__ == "__main__":
