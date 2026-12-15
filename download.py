@@ -44,12 +44,19 @@ def download_data():
             file_url = URLS[year] + link
             file_response = requests.get(file_url)
 
+            # The Census server sends these files as text/plain without a charset,
+            # so requests would guess ISO-8859-1 and garble accented names such as
+            # "Mayagüez". The files are UTF-8, so decode them explicitly.
+            file_text = file_response.content.decode("utf-8")
+
             # Replace the appropriate character with tabs
-            file_content = file_response.text.strip().replace(DELIMITER[year], "\t")
+            file_content = file_text.strip().replace(DELIMITER[year], "\t")
             lines = file_content.split("\n")
 
             with open(
-                os.path.join(OUTPUT_DIRS[year], link.replace(".txt", ".tsv")), "w"
+                os.path.join(OUTPUT_DIRS[year], link.replace(".txt", ".tsv")),
+                "w",
+                encoding="utf-8",
             ) as state_file:
                 # Add headers to the individual state files
                 if HEADERS[year]:
@@ -65,7 +72,7 @@ def download_data():
 
             all_lines.extend(lines[1:])
 
-        with open(OUTPUT_FILE_NAMES[year], "w") as outfile:
+        with open(OUTPUT_FILE_NAMES[year], "w", encoding="utf-8") as outfile:
             outfile.write("\n".join(all_lines))
             outfile.write("\n")  # Make sure the file ends with a newline
 
